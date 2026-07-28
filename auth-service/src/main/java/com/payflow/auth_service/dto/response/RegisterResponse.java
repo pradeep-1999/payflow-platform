@@ -9,7 +9,7 @@ import lombok.Data;
 @Builder
 public class RegisterResponse {
 
-    private UUID userId;
+    private String userId;
 
     private String message;
 

@@ -43,11 +43,7 @@ public class User extends BaseEntity {
     @PrePersist
     public void prePersist() {
         if (id == null) {
-            id = UUID.randomUUID().toString();
-        }
-
-        if (enabled == null) {
-            enabled = true;
+            id = java.util.UUID.randomUUID().toString();
         }
     }
 }

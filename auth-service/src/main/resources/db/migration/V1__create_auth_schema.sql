@@ -4,7 +4,7 @@ CREATE TABLE roles (
 );
 
 CREATE TABLE users (
-    id CHAR(36) PRIMARY KEY,
+    id VARCHAR(36) PRIMARY KEY,
     first_name VARCHAR(100),
     last_name VARCHAR(100),
     email VARCHAR(150) NOT NULL UNIQUE,
@@ -15,7 +15,7 @@ CREATE TABLE users (
 );
 
 CREATE TABLE user_roles (
-    user_id CHAR(36),
+    user_id VARCHAR(36),
     role_id BIGINT,
     PRIMARY KEY(user_id, role_id),
     FOREIGN KEY(user_id) REFERENCES users(id),
