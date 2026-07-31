@@ -51,6 +51,13 @@
             <scope>runtime</scope>
         </dependency>
 
+		        <!-- Security (used later for service authentication) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+
         <!-- Flyway -->
         <dependency>
             <groupId>org.flywaydb</groupId>
