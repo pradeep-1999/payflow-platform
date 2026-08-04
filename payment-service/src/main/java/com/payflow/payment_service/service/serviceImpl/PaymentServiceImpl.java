@@ -12,6 +12,7 @@ import com.payflow.payment_service.dto.response.MerchantValidationResponse;
 import com.payflow.payment_service.dto.response.PaymentResponse;
 import com.payflow.payment_service.entity.Payment;
 import com.payflow.payment_service.enums.PaymentStatus;
+import com.payflow.payment_service.event.PaymentCreatedEvent;
 import com.payflow.payment_service.exception.InvalidMerchantException;
 import com.payflow.payment_service.exception.PaymentAlreadyExistsException;
 import com.payflow.payment_service.exception.PaymentNotFoundException;
@@ -30,6 +31,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final MerchantFeignClient merchantFeignClient;
 
+    private final KafkaProducerService kafkaProducerService;
+    
     @Override
     public CreatePaymentResponse createPayment(String apiKey,String idempotencyKey,CreatePaymentRequest request) {
 
@@ -66,6 +69,20 @@ public class PaymentServiceImpl implements PaymentService {
 
         repository.save(payment);
 
+        PaymentCreatedEvent event =
+                PaymentCreatedEvent.builder()
+                        .paymentId(payment.getPaymentId())
+                        .merchantId(payment.getMerchantId())
+                        .orderId(payment.getOrderId())
+                        .amount(payment.getAmount())
+                        .currency(payment.getCurrency())
+                        .paymentMethod(payment.getPaymentMethod())
+                        .status(payment.getStatus())
+                        .build();
+
+        kafkaProducerService.publish(event);
+        
+        
         log.info("Payment Created : {}", payment.getPaymentId());
 
         return CreatePaymentResponse.builder()
@@ -128,6 +145,19 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setStatus(request.getStatus());
 
         repository.save(payment);
+        
+        PaymentCreatedEvent event =
+                PaymentCreatedEvent.builder()
+                        .paymentId(payment.getPaymentId())
+                        .merchantId(payment.getMerchantId())
+                        .orderId(payment.getOrderId())
+                        .amount(payment.getAmount())
+                        .currency(payment.getCurrency())
+                        .paymentMethod(payment.getPaymentMethod())
+                        .status(payment.getStatus())
+                        .build();
+
+        kafkaProducerService.publish(event);
 
         return map(payment);
 
@@ -150,6 +180,19 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setStatus(PaymentStatus.REFUNDED);
 
         repository.save(payment);
+        
+        PaymentCreatedEvent event =
+                PaymentCreatedEvent.builder()
+                        .paymentId(payment.getPaymentId())
+                        .merchantId(payment.getMerchantId())
+                        .orderId(payment.getOrderId())
+                        .amount(payment.getAmount())
+                        .currency(payment.getCurrency())
+                        .paymentMethod(payment.getPaymentMethod())
+                        .status(payment.getStatus())
+                        .build();
+
+        kafkaProducerService.publish(event);
 
         return map(payment);
 
